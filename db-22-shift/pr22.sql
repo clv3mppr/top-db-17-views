@@ -2,12 +2,12 @@
 CREATE TABLE rentals_archive(id INTEGER PRIMARY KEY,client_id INTEGER NOT NULL,tool_id INTEGER NOT NULL,rent_date TEXT NOT NULL,return_date TEXT NOT NULL,deposit REAL NOT NULL);
 INSERT INTO rentals_archive(id,client_id,tool_id,rent_date,return_date,deposit) SELECT id,client_id,tool_id,rent_date,return_date,deposit FROM rentals WHERE return_date IS NOT NULL;
 SELECT (SELECT COUNT(*) FROM rentals WHERE return_date IS NOT NULL) AS closed,(SELECT COUNT(*) FROM rentals_archive) AS archived; -- 5 и 5
--- 2. Колонка и правило двух шагов: пять инструментов >=150
+-- 2. Колонка и правило двух шагов: четыре инструмента >=150
 ALTER TABLE tools ADD COLUMN qty INTEGER NOT NULL DEFAULT 1;
 SELECT id,name,price_per_day,qty FROM tools ORDER BY id;
 SELECT id,name FROM tools WHERE price_per_day>=150;
 UPDATE tools SET qty=2 WHERE price_per_day>=150;
-SELECT changes() AS updated; -- 5
+SELECT changes() AS updated; -- 4
 SELECT id,name,qty FROM tools ORDER BY id;
 -- 3. Отчёты до чистки
 SELECT r.id,c.name AS client,t.name AS tool,r.rent_date FROM rentals r JOIN clients c ON r.client_id=c.id JOIN tools t ON r.tool_id=t.id WHERE r.return_date IS NULL ORDER BY r.rent_date;
